@@ -1,0 +1,36 @@
+stages:
+  - build
+  - test
+  - deploy
+
+# 🔹 1-кезең: Құрастыру (build)
+build:
+  stage: build
+  script:
+    - echo "Building user-service..."
+    - cd user-service && npm install && cd ..
+    - echo "Building order-service..."
+    - cd order-service && npm install && cd ..
+  only:
+    - main
+
+# 🔹 2-кезең: Бірлік тесттер (test)
+test:
+  stage: test
+  script:
+    - echo "Running tests for user-service..."
+    - cd user-service && npm test && cd ..
+    - echo "Running tests for order-service..."
+    - cd order-service && npm test && cd ..
+  only:
+    - main
+
+# 🔹 3-кезең: Сынақ ортасына орналастыру (deploy)
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying both microservices to test environment..."
+    - docker compose -f docker-compose.test.yml up -d --build
+  only:
+    - main
+
